@@ -1,5 +1,6 @@
-
+#include <fstream>
 #include <iostream>
+#include <string>
 using namespace std;
 
 #define RESET "\033[0m"
@@ -10,15 +11,11 @@ using namespace std;
 const int MAX_LEN = 200; // panjang maksimum pesan
 
 bool isHurufBesar(char c) { return (c >= 'A' && c <= 'Z'); }
-
 bool isHurufKecil(char c) { return (c >= 'a' && c <= 'z'); }
 
-// ===================================================================
-// 1. CAESAR CIPHER
-// Menggeser setiap huruf sejauh N posisi dalam alfabet
-// ===================================================================
+// Caesar Function
 void caesarEncrypt(char text[], int shift, char hasil[]) {
-  shift = ((shift % 26) + 26) % 26; // normalisasi shift (anti negatif)
+  shift = ((shift % 26) + 26) % 26;
   int i = 0;
   while (text[i] != '\0') {
     char c = text[i];
@@ -27,23 +24,17 @@ void caesarEncrypt(char text[], int shift, char hasil[]) {
     } else if (isHurufKecil(c)) {
       hasil[i] = char((c - 'a' + shift) % 26 + 'a');
     } else {
-      hasil[i] = c; // karakter non-huruf dibiarkan apa adanya
+      hasil[i] = c;
     }
     i++;
   }
-  hasil[i] = '\0'; // penutup string
+  hasil[i] = '\0';
 }
 
-// ===================================================================
-// 2. ROT13 CIPHER
-// Kasus khusus Caesar Cipher dengan shift tetap = 13
-// ===================================================================
+// ROT13 Function
 void rot13Encrypt(char text[], char hasil[]) { caesarEncrypt(text, 13, hasil); }
 
-// ===================================================================
-// 3. ATBASH CIPHER
-// Membalik alfabet: A<->Z, B<->Y, C<->X, dst
-// ===================================================================
+// ATBASH Function
 void atbashEncrypt(char text[], char hasil[]) {
   int i = 0;
   while (text[i] != '\0') {
@@ -60,11 +51,7 @@ void atbashEncrypt(char text[], char hasil[]) {
   hasil[i] = '\0';
 }
 
-// ===================================================================
-// 4. AFFINE CIPHER
-// Rumus: E(x) = (a*x + b) mod 26
-// Syarat: nilai 'a' harus koprima dengan 26
-// ===================================================================
+// AFFINE Function
 int gcd(int a, int b) {
   if (b == 0)
     return a;
@@ -89,9 +76,27 @@ void affineEncrypt(char text[], int a, int b, char hasil[]) {
   hasil[i] = '\0';
 }
 
-// ===================================================================
-// FUNGSI TAMPILAN MENU
-// ===================================================================
+void SaveFunction(string Doksli, string Timpa) {
+  ofstream fout("Saved_Encryption.txt", ios::app | ios::out);
+  fout << "\n" << Doksli << "\t\t" << Timpa << "\n";
+  fout.close();
+}
+
+void ReadFunction() {
+  ifstream fin("Saved_Encryption.txt");
+  if (!fin) {
+    cout << "\nBelum ada Riwayat Enkripsi. Silakan Enkripsi pesan terlebih "
+            "dahulu";
+    return;
+  }
+  string temp_line;
+  while (getline(fin, temp_line)) {
+    cout << temp_line << "\n";
+  }
+  fin.close();
+}
+
+// Menu Function
 void tampilkanMenu() {
   cout << BLUE << "\n=======================================\n";
   cout << " SISTEM ENKRIPSI PESAN - CIPHER KLASIK \n";
@@ -100,7 +105,9 @@ void tampilkanMenu() {
   cout << GREEN << "2. Affine Cipher\n";
   cout << RED << "3. ROT13 Cipher\n";
   cout << GREEN << "4. Atbash Cipher\n";
-  cout << RED << "0. Keluar\n";
+  cout << GREEN << "5. Baca File Penyimpanan\n";
+  cout << RED << "6. Hapus Histori File\n";
+  cout << BLUE << "0. Keluar\n";
   cout << RESET << "=======================================\n";
   cout << "Pilih metode enkripsi: ";
 }
@@ -115,6 +122,7 @@ int main() {
 
   do {
     tampilkanMenu();
+
     cin >> pilihan;
 
     if (cin.fail()) { // input bukan angka / input berakhir (EOF)
@@ -128,14 +136,14 @@ int main() {
       break;
     }
 
-    if (pilihan < 1 || pilihan > 4) {
+    if (pilihan < 1 || pilihan > 6) {
       cout << "\nPilihan tidak valid! Coba lagi.\n";
       continue;
     }
-
-    cout << "Masukkan pesan yang ingin dienkripsi: ";
-    cin.getline(pesan, MAX_LEN);
-
+    if (pilihan != 5 && pilihan != 6) {
+      cout << "Masukkan pesan yang ingin dienkripsi: ";
+      cin.getline(pesan, MAX_LEN);
+    }
     switch (pilihan) {
     case 1: { // Caesar Cipher
       int shift;
@@ -145,6 +153,7 @@ int main() {
       cout << "\n[Caesar Cipher]\n";
       cout << "Pesan asli   : " << pesan << endl;
       cout << "Pesan hasil  : " << hasil << endl;
+      SaveFunction(pesan, hasil);
       break;
     }
     case 2: { // Affine Cipher
@@ -163,6 +172,7 @@ int main() {
       cout << "\n[Affine Cipher]\n";
       cout << "Pesan asli   : " << pesan << endl;
       cout << "Pesan hasil  : " << hasil << endl;
+      SaveFunction(pesan, hasil);
       break;
     }
     case 3: { // ROT13 Cipher
@@ -170,6 +180,7 @@ int main() {
       cout << "\n[ROT13 Cipher]\n";
       cout << "Pesan asli   : " << pesan << endl;
       cout << "Pesan hasil  : " << hasil << endl;
+      SaveFunction(pesan, hasil);
       break;
     }
     case 4: { // Atbash Cipher
@@ -177,6 +188,26 @@ int main() {
       cout << "\n[Atbash Cipher]\n";
       cout << "Pesan asli   : " << pesan << endl;
       cout << "Pesan hasil  : " << hasil << endl;
+      SaveFunction(pesan, hasil);
+      break;
+    }
+    case 5: {
+      cout << "==========================HISTORY=============================";
+      ReadFunction();
+      break;
+    }
+    case 6: {
+      char konfirmasi;
+      cout << "Yakin ingin menghapus semua riwayat? (y/n): ";
+      cin >> konfirmasi;
+      cin.ignore(1000, '\n');
+      if (konfirmasi == 'y' || konfirmasi == 'Y') {
+        ofstream fout("Saved_Encryption.txt", ios::trunc);
+        fout.close();
+        cout << "\nSemua riwayat berhasil dihapus.\n";
+      } else {
+        cout << "\nDibatalkan.\n";
+      }
       break;
     }
     }
