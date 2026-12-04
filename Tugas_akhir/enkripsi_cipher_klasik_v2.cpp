@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -14,41 +15,45 @@ bool isHurufBesar(char c) { return (c >= 'A' && c <= 'Z'); }
 bool isHurufKecil(char c) { return (c >= 'a' && c <= 'z'); }
 
 // Caesar Function
-void caesarEncrypt(char text[], int shift, char hasil[]) {
+void caesarEncrypt(char *text, int shift, char *hasil) {
   shift = ((shift % 26) + 26) % 26;
-  int i = 0;
-  while (text[i] != '\0') {
-    char c = text[i];
+  char *p = text;  // pointer penelusur pesan asli
+  char *h = hasil; // pointer penulis hasil
+  while (*p != '\0') {
+    char c = *p;
     if (isHurufBesar(c)) {
-      hasil[i] = char((c - 'A' + shift) % 26 + 'A');
+      *h = char((c - 'A' + shift) % 26 + 'A');
     } else if (isHurufKecil(c)) {
-      hasil[i] = char((c - 'a' + shift) % 26 + 'a');
+      *h = char((c - 'a' + shift) % 26 + 'a');
     } else {
-      hasil[i] = c;
+      *h = c;
     }
-    i++;
+    p++;
+    h++;
   }
-  hasil[i] = '\0';
+  *h = '\0';
 }
 
 // ROT13 Function
-void rot13Encrypt(char text[], char hasil[]) { caesarEncrypt(text, 13, hasil); }
+void rot13Encrypt(char *text, char *hasil) { caesarEncrypt(text, 13, hasil); }
 
 // ATBASH Function
-void atbashEncrypt(char text[], char hasil[]) {
-  int i = 0;
-  while (text[i] != '\0') {
-    char c = text[i];
+void atbashEncrypt(char *text, char *hasil) {
+  char *p = text;
+  char *h = hasil;
+  while (*p != '\0') {
+    char c = *p;
     if (isHurufBesar(c)) {
-      hasil[i] = char('Z' - (c - 'A'));
+      *h = char('Z' - (c - 'A'));
     } else if (isHurufKecil(c)) {
-      hasil[i] = char('z' - (c - 'a'));
+      *h = char('z' - (c - 'a'));
     } else {
-      hasil[i] = c;
+      *h = c;
     }
-    i++;
+    p++;
+    h++;
   }
-  hasil[i] = '\0';
+  *h = '\0';
 }
 
 // AFFINE Function
@@ -60,20 +65,22 @@ int gcd(int a, int b) {
 
 bool isValidA(int a) { return gcd(a, 26) == 1; }
 
-void affineEncrypt(char text[], int a, int b, char hasil[]) {
-  int i = 0;
-  while (text[i] != '\0') {
-    char c = text[i];
+void affineEncrypt(char *text, int a, int b, char *hasil) {
+  char *p = text;
+  char *h = hasil;
+  while (*p != '\0') {
+    char c = *p;
     if (isHurufBesar(c)) {
-      hasil[i] = char((a * (c - 'A') + b) % 26 + 'A');
+      *h = char((a * (c - 'A') + b) % 26 + 'A');
     } else if (isHurufKecil(c)) {
-      hasil[i] = char((a * (c - 'a') + b) % 26 + 'a');
+      *h = char((a * (c - 'a') + b) % 26 + 'a');
     } else {
-      hasil[i] = c;
+      *h = c;
     }
-    i++;
+    p++;
+    h++;
   }
-  hasil[i] = '\0';
+  *h = '\0';
 }
 
 void SaveFunction(string Doksli, string Timpa) {
@@ -98,6 +105,7 @@ void ReadFunction() {
 
 // Menu Function
 void tampilkanMenu() {
+  system("clear");
   cout << BLUE << "\n=======================================\n";
   cout << " SISTEM ENKRIPSI PESAN - CIPHER KLASIK \n";
   cout << BLUE << "=======================================\n";
@@ -117,78 +125,84 @@ void tampilkanMenu() {
 // ===================================================================
 int main() {
   int pilihan;
+  int *ptrPilihan = &pilihan;
   char pesan[MAX_LEN];
   char hasil[MAX_LEN];
+  char *ptrPesan = pesan;
+  char *ptrHasil = hasil;
 
   do {
     tampilkanMenu();
 
-    cin >> pilihan;
-
-    if (cin.fail()) { // input bukan angka / input berakhir (EOF)
+    cin >> *ptrPilihan;
+    system("clear");
+    if (cin.fail()) {
       cout << "\nInput tidak valid. Program dihentikan.\n";
       break;
     }
-    cin.ignore(1000, '\n'); // bersihkan newline dari buffer input
+    cin.ignore(1000, '\n');
 
-    if (pilihan == 0) {
+    if (*ptrPilihan == 0) {
       cout << "\nProgram selesai. Terima kasih!\n";
       break;
     }
 
-    if (pilihan < 1 || pilihan > 6) {
+    if (*ptrPilihan < 1 || *ptrPilihan > 6) {
       cout << "\nPilihan tidak valid! Coba lagi.\n";
       continue;
     }
-    if (pilihan != 5 && pilihan != 6) {
+    if (*ptrPilihan != 5 && *ptrPilihan != 6) {
       cout << "Masukkan pesan yang ingin dienkripsi: ";
-      cin.getline(pesan, MAX_LEN);
+      cin.getline(ptrPesan, MAX_LEN);
     }
-    switch (pilihan) {
+    switch (*ptrPilihan) {
     case 1: { // Caesar Cipher
       int shift;
+      int *ptrShift = &shift;
       cout << "Masukkan nilai shift (0-25): ";
-      cin >> shift;
-      caesarEncrypt(pesan, shift, hasil);
+      cin >> *ptrShift;
+      caesarEncrypt(ptrPesan, *ptrShift, ptrHasil);
       cout << "\n[Caesar Cipher]\n";
-      cout << "Pesan asli   : " << pesan << endl;
-      cout << "Pesan hasil  : " << hasil << endl;
-      SaveFunction(pesan, hasil);
+      cout << "Pesan asli   : " << ptrPesan << endl;
+      cout << "Pesan hasil  : " << ptrHasil << endl;
+      SaveFunction(ptrPesan, ptrHasil);
       break;
     }
     case 2: { // Affine Cipher
       int a, b;
+      int *ptrA = &a;
+      int *ptrB = &b;
       do {
         cout << "Masukkan nilai a (koprima dgn 26, misal "
                 "1,3,5,7,9,11,15,17,19,21,23,25): ";
-        cin >> a;
-        if (!isValidA(a)) {
+        cin >> *ptrA;
+        if (!isValidA(*ptrA)) {
           cout << "Nilai a tidak valid! a harus koprima dengan 26.\n";
         }
-      } while (!isValidA(a));
+      } while (!isValidA(*ptrA));
       cout << "Masukkan nilai b (0-25): ";
-      cin >> b;
-      affineEncrypt(pesan, a, b, hasil);
+      cin >> *ptrB;
+      affineEncrypt(ptrPesan, *ptrA, *ptrB, ptrHasil);
       cout << "\n[Affine Cipher]\n";
-      cout << "Pesan asli   : " << pesan << endl;
-      cout << "Pesan hasil  : " << hasil << endl;
-      SaveFunction(pesan, hasil);
+      cout << "Pesan asli   : " << ptrPesan << endl;
+      cout << "Pesan hasil  : " << ptrHasil << endl;
+      SaveFunction(ptrPesan, ptrHasil);
       break;
     }
     case 3: { // ROT13 Cipher
-      rot13Encrypt(pesan, hasil);
+      rot13Encrypt(ptrPesan, ptrHasil);
       cout << "\n[ROT13 Cipher]\n";
-      cout << "Pesan asli   : " << pesan << endl;
-      cout << "Pesan hasil  : " << hasil << endl;
-      SaveFunction(pesan, hasil);
+      cout << "Pesan asli   : " << ptrPesan << endl;
+      cout << "Pesan hasil  : " << ptrHasil << endl;
+      SaveFunction(ptrPesan, ptrHasil);
       break;
     }
     case 4: { // Atbash Cipher
-      atbashEncrypt(pesan, hasil);
+      atbashEncrypt(ptrPesan, ptrHasil);
       cout << "\n[Atbash Cipher]\n";
-      cout << "Pesan asli   : " << pesan << endl;
-      cout << "Pesan hasil  : " << hasil << endl;
-      SaveFunction(pesan, hasil);
+      cout << "Pesan asli   : " << ptrPesan << endl;
+      cout << "Pesan hasil  : " << ptrHasil << endl;
+      SaveFunction(ptrPesan, ptrHasil);
       break;
     }
     case 5: {
@@ -198,10 +212,11 @@ int main() {
     }
     case 6: {
       char konfirmasi;
+      char *ptrKonfirmasi = &konfirmasi;
       cout << "Yakin ingin menghapus semua riwayat? (y/n): ";
-      cin >> konfirmasi;
+      cin >> *ptrKonfirmasi;
       cin.ignore(1000, '\n');
-      if (konfirmasi == 'y' || konfirmasi == 'Y') {
+      if (*ptrKonfirmasi == 'y' || *ptrKonfirmasi == 'Y') {
         ofstream fout("Saved_Encryption.txt", ios::trunc);
         fout.close();
         cout << "\nSemua riwayat berhasil dihapus.\n";
@@ -217,7 +232,7 @@ int main() {
     cin.ignore(1000, '\n');
     cin.get();
 
-  } while (pilihan != 0);
+  } while (*ptrPilihan != 0);
 
   return 0;
 }
